@@ -10,6 +10,13 @@
             ChocolateType = chocolateType;
         }
 
+        protected override void Validate()
+        {
+            base.Validate();
+            if (string.IsNullOrWhiteSpace(ChocolateType))
+                AddRule(new BusinessRule(nameof(ChocolateType), "Укажите тип шоколада (например: Молочный, Темный)."));
+        }
+
         public override string GetDescription() => $"Шоколадная ({ChocolateType})";
     }
 
@@ -21,6 +28,13 @@
             : base(name, weight, sugarContent)
         {
             Filling = filling;
+        }
+
+        protected override void Validate()
+        {
+            base.Validate();
+            if (string.IsNullOrWhiteSpace(Filling))
+                AddRule(new BusinessRule(nameof(Filling), "Укажите начинку карамели."));
         }
 
         public override string GetDescription() => $"Карамель ({Filling})";

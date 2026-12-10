@@ -81,6 +81,55 @@ namespace DataAccess
             return list;
         }
 
+        public void AddSweetToCatalog(Sweet sweet)
+        {
+            var doc = XDocument.Load(_catalogPath);
+            string type;
+            string extra;
+
+            if (sweet is ChocolateCandy choc)
+            {
+                type = "Chocolate";
+                extra = choc.ChocolateType;
+            }
+            else if (sweet is CaramelCandy car)
+            {
+                type = "Caramel";
+                extra = car.Filling;
+            }
+            else if (sweet is Marshmallow marsh)
+            {
+                type = "Marshmallow";
+                extra = marsh.IsGlazed.ToString().ToLower();
+            }
+            else
+            {
+                throw new InvalidDataException("Неподдерживаемый класс сладости.");
+            }
+
+            doc.Root.Add(new XElement("Sweet",
+                new XAttribute("Type", type),
+                new XElement("Name", sweet.Name.Trim()),
+                new XElement("Weight", sweet.Weight.ToString(CultureInfo.InvariantCulture)),
+                new XElement("Sugar", sweet.SugarContent.ToString(CultureInfo.InvariantCulture)),
+                new XElement("Extra", extra.Trim())
+            ));
+
+            doc.Save(_catalogPath);
+        }
+        public void RemoveSweetFromCatalog(string sweetName)
+        {
+            var doc = XDocument.Load(_catalogPath);
+            var target = doc.Root.Elements("Sweet")
+                .FirstOrDefault(el => string.Equals(el.Element("Name")?.Value, sweetName, System.StringComparison.OrdinalIgnoreCase));
+
+            if (target != null)
+            {
+                target.Remove();
+                doc.Save(_catalogPath);
+            }
+        }
+
         public void SaveGiftReport(GiftBox gift, string filePath)
         {
             var doc = new XDocument(
